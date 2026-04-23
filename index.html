@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise For You ✨</title>
+    <style>
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0; padding: 0; height: 100%; overflow: hidden;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #000;
+        }
+
+        /* شاشة الباسورد بشكل زجاجي */
+        #login-screen {
+            position: fixed; inset: 0; z-index: 999;
+            display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 40px; border-radius: 25px;
+            text-align: center; width: 90%; max-width: 400px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        h2 { color: white; margin-bottom: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        input {
+            width: 100%; padding: 15px; border: none; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9); font-size: 1.1rem;
+            text-align: center; outline: none; transition: 0.3s;
+        }
+
+        button {
+            width: 100%; padding: 15px; margin-top: 20px; border: none;
+            border-radius: 12px; background: #ff4d6d; color: white;
+            font-size: 1.1rem; font-weight: bold; cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+        button:active { transform: scale(0.95); }
+
+        /* الشاشة الرئيسية */
+        #main-display {
+            position: relative; width: 100vw; height: 100vh;
+            display: none; opacity: 0; transition: opacity 2s ease;
+            background: linear-gradient(to bottom, #fdfbfb 0%, #ebedee 100%); /* خلفية ناعمة */
+            display: flex; justify-content: center; align-items: center;
+            flex-direction: column;
+        }
+
+        /* حاوية الصورة للحفاظ على الأبعاد */
+        .image-container {
+            max-width: 90%; /* الصورة مش هتاخد أكتر من 90% من عرض الشاشة */
+            max-height: 70vh; /* الصورة مش هتاخد أكتر من 70% من طول الشاشة */
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        #bg-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* أهم خاصية: بتحافظ على الأبعاد الأصلية للصورة */
+            border-radius: 20px;
+        }
+
+        /* تأثير القلوب */
+        .heart-particle {
+            position: absolute; pointer-events: none;
+            animation: floatAndFade 4s ease-in forwards;
+            z-index: 100;
+        }
+
+        @keyframes floatAndFade {
+            0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1.5) rotate(360deg); opacity: 0; }
+        }
+
+        /* كلمة "أنتي حياتي" */
+        .overlay-text {
+            color: #ff4d6d;
+            font-size: 2.5rem;
+            margin-top: 20px;
+            font-weight: bold;
+            text-align: center;
+            width: 100%;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="glass-card">
+            <h2>مفاجأة خاصة ♓</h2>
+            <input type="password" id="passCode" placeholder="اكتب كلمة السر هنا...">
+            <button onclick="unlock()">فتح السحر ✨</button>
+        </div>
+    </div>
+
+    <div id="main-display">
+        <div class="image-container">
+            <img id="bg-image" src="your-image.jpg" alt="Special Memory">
+        </div>
+        <div class="overlay-text">أنتي حياتي ✨</div>
+        <audio id="bg-music" loop>
+            <source src="music.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        function unlock() {
+            const input = document.getElementById('passCode').value;
+            const login = document.getElementById('login-screen');
+            const main = document.getElementById('main-display');
+            const audio = document.getElementById('bg-music');
+
+            if (input === "برج الحوت") {
+                // إخفاء شاشة الدخول
+                login.style.opacity = '0';
+                setTimeout(() => {
+                    login.style.visibility = 'hidden';
+                    main.style.display = 'flex'; // استخدام flex لتوسيع الصورة
+                    setTimeout(() => main.style.opacity = '1', 50);
+                    
+                    // تشغيل الصوت
+                    audio.play().catch(err => {
+                        console.log("محتاج تلمس الشاشة عشان الصوت يشتغل");
+                        // حل المتصفحات: يشتغل مع أول لمسة للمستخدم
+                        document.body.addEventListener('click', () => audio.play(), {once: true});
+                    });
+
+                    // بدء تأثير القلوب
+                    setInterval(spawnHeart, 300);
+                }, 1000);
+            } else {
+                alert("الباسورد مش مظبوط، جرب تاني!");
+            }
+        }
+
+        function spawnHeart() {
+            const heart = document.createElement('div');
+            const icons = ['❤️', '💖', '💕', '✨', '🌸'];
+            heart.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+            heart.className = 'heart-particle';
+            
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
